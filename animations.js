@@ -997,89 +997,132 @@ void main(){
   const h2Words = $$(".split-up").map(h => split(h, "words"));
 
   /* ---------------------------------------------------------
-     Loader: the reservoir fills, the valve opens
+     Intro: the dam cracks open. Pressure builds, cracks spread and leak,
+     the wall shatters and the water bursts out into the hero.
      --------------------------------------------------------- */
   const loader = $("#loader");
   document.body.classList.add("loading");
   gsap.set([...nameChars, ...$$(".hello, .hero__sub, .tags li, .cue, .top")], { opacity: 0 });
-  gsap.set(loader, { clipPath: "inset(0% 0% 0% 0%)" });
   gsap.set(["#damG", "#lamps", "#lampGlowG"], { opacity: 0, y: 24 });
   gsap.set(".moon", { opacity: 0 });
   gsap.set(".water", { opacity: 0 });
 
-  const tankCv = $("#ldTank"), tctx = tankCv.getContext("2d");
-  const lvl = { v: 0 };
-  let tankRun = true;
-  const bubbles = Array.from({ length: 14 }, () => ({ x: rand(30, 210), y: rand(120, 240), r: rand(1.5, 4), s: rand(.4, 1.2) }));
-  (function tankLoop(now) {
-    if (!tankRun) return;
-    const T = now || 0, S = 240;
-    tctx.clearRect(0, 0, S, S);
-    tctx.save();
-    tctx.beginPath(); tctx.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); tctx.clip();
-    const bg = tctx.createRadialGradient(S / 2, S * .35, 10, S / 2, S / 2, S / 2);
-    const dayL = isDay();
-    bg.addColorStop(0, dayL ? "#F6FCFE" : "#0A2A3E"); bg.addColorStop(1, dayL ? "#C4E7F3" : "#020B13");
-    tctx.fillStyle = bg; tctx.fillRect(0, 0, S, S);
-    const L = S - (lvl.v / 100) * (S - 18) - 4;
-    const wave = (amp1, f1, sp1, amp2, f2, sp2, ph) => {
-      tctx.beginPath(); tctx.moveTo(0, S);
-      for (let x = 0; x <= S; x += 4) tctx.lineTo(x, L + Math.sin(x * f1 + T * sp1 + ph) * amp1 + Math.sin(x * f2 - T * sp2) * amp2);
-      tctx.lineTo(S, S); tctx.closePath();
-    };
-    wave(6, .035, .003, 2, .08, .002, 0);
-    tctx.fillStyle = "rgba(28,127,166,.75)"; tctx.fill();
-    wave(7, .028, -.0025, 2.5, .06, -.0035, 1.7);
-    const g = tctx.createLinearGradient(0, L - 10, 0, S);
-    g.addColorStop(0, "#A8F0FF"); g.addColorStop(.18, "#3FC1E2"); g.addColorStop(1, "#06405C");
-    tctx.fillStyle = g; tctx.fill();
-    tctx.strokeStyle = "rgba(255,255,255,.55)"; tctx.lineWidth = 1.5;
-    tctx.beginPath();
-    for (let x = 0; x <= S; x += 4) {
-      const y = L + Math.sin(x * .028 + T * -.0025 + 1.7) * 7 + Math.sin(x * .06 - T * -.0035) * 2.5;
-      x ? tctx.lineTo(x, y) : tctx.moveTo(x, y);
-    }
-    tctx.stroke();
-    bubbles.forEach(b => {
-      b.y -= b.s; if (b.y < L + 6) { b.y = S + 4; b.x = rand(30, 210); }
-      if (b.y < L + 6) return;
-      tctx.strokeStyle = "rgba(220,250,255,.55)"; tctx.lineWidth = 1;
-      tctx.beginPath(); tctx.arc(b.x + Math.sin(b.y * .08) * 2, b.y, b.r, 0, Math.PI * 2); tctx.stroke();
+  const dm = $(".dm"), dmShards = $("#dmShards"), dmSvg = $("#dmCracks"), dmWater = $(".dm__water");
+  const DW = innerWidth, DH = innerHeight;
+  const dmC = [50 + rand(-5, 5), 50 + rand(-5, 5)];          /* where the wall gives way (in %) */
+  const NR = DW < 700 ? 8 : 11, TAU = Math.PI * 2;
+  const norm = a => ((a % TAU) + TAU) % TAU;
+  const edgeLen = a => {
+    const dx = Math.cos(a), dy = Math.sin(a); let s = 1e9;
+    if (dx > 1e-6) s = Math.min(s, (100 - dmC[0]) / dx); else if (dx < -1e-6) s = Math.min(s, (0 - dmC[0]) / dx);
+    if (dy > 1e-6) s = Math.min(s, (100 - dmC[1]) / dy); else if (dy < -1e-6) s = Math.min(s, (0 - dmC[1]) / dy);
+    return s;
+  };
+  const cl = v => Math.max(0, Math.min(100, v));
+  const rays = Array.from({ length: NR }, (_, i) => norm((i / NR) * TAU + rand(-.2, .2)))
+    .sort((a, b) => a - b)
+    .map(a => {
+      const S = edgeLen(a), nx = -Math.sin(a), ny = Math.cos(a);
+      const pts = [[dmC[0], dmC[1]]];
+      [.15, .31, .48, .66, .83].forEach(t => {
+        const j = rand(-2.6, 2.6) * (1 - t * .35);
+        pts.push([cl(dmC[0] + Math.cos(a) * S * t + nx * j), cl(dmC[1] + Math.sin(a) * S * t + ny * j)]);
+      });
+      pts.push([dmC[0] + Math.cos(a) * S, dmC[1] + Math.sin(a) * S]);
+      return { a, pts };
     });
-    tctx.restore();
-    tctx.fillStyle = dayL ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.08)";
-    tctx.beginPath(); tctx.ellipse(S * .34, S * .24, 34, 13, -.6, 0, Math.PI * 2); tctx.fill();
-    requestAnimationFrame(tankLoop);
-  })();
+  const corners = [[0, 0], [100, 0], [100, 100], [0, 100]].map(([x, y]) => ({ x, y, a: norm(Math.atan2(y - dmC[1], x - dmC[0])) }));
+  const shards = rays.map((A, i) => {
+    const B = rays[(i + 1) % NR], span = norm(B.a - A.a) || TAU;
+    const cs = corners.map(c => ({ ...c, d: norm(c.a - A.a) })).filter(c => c.d > 0 && c.d < span).sort((p, q) => p.d - q.d);
+    const poly = [...A.pts, ...cs.map(c => [c.x, c.y]), ...B.pts.slice().reverse()];
+    const el = document.createElement("div");
+    el.className = "dm__shard";
+    el.style.clipPath = "polygon(" + poly.map(([x, y]) => x.toFixed(2) + "% " + y.toFixed(2) + "%").join(",") + ")";
+    dmShards.appendChild(el);
+    return { el, mid: A.a + span / 2 };
+  });
 
-  gsap.timeline()
-    .to(lvl, {
-      v: 100, duration: 1.9, ease: "power2.inOut",
-      onUpdate: () => {
-        $("#ldNum").textContent = String(Math.round(lvl.v)).padStart(3, "0");
-        $("#ldBar").style.transform = `scaleX(${lvl.v / 100})`;
+  /* the cracks (main rays plus short branches), drawn in pixels */
+  dmSvg.setAttribute("viewBox", "0 0 " + DW + " " + DH);
+  dmSvg.setAttribute("preserveAspectRatio", "none");
+  const px = ([x, y]) => (x * DW / 100).toFixed(1) + " " + (y * DH / 100).toFixed(1);
+  const cracks = [];
+  const addCrack = (pts, delay, rayPts) => {
+    const d = "M" + pts.map(px).join(" L");
+    const g = svgEl("path", { d, class: "dm-g", pathLength: 1 }, dmSvg);
+    const c = svgEl("path", { d, class: "dm-c", pathLength: 1 }, dmSvg);
+    g.style.strokeDasharray = c.style.strokeDasharray = 1;
+    g.style.strokeDashoffset = c.style.strokeDashoffset = 1;
+    cracks.push({ g, c, delay, pts: rayPts || pts });
+  };
+  rays.forEach((r, i) => {
+    addCrack(r.pts, i * .03);
+    for (let b = 0; b < 2; b++) {
+      const k = 2 + ((Math.random() * 3) | 0), o = r.pts[k], a = r.a + (b ? 1 : -1) * rand(.45, .9), L = rand(5, 11);
+      addCrack([o, [cl(o[0] + Math.cos(a) * L), cl(o[1] + Math.sin(a) * L)]], .12 + i * .03 + b * .08);
+    }
+  });
+
+  const ldNum = $("#ldNum"), ldBar = $("#ldBar"), ldTxt = $("#ldTxt");
+  const dmWords = [[0, "Holding back the reservoir"], [34, "Pressure rising"], [68, "Cracks are spreading"], [97, "Let it flow."]];
+  const lvl = { v: 0 };
+  let shake = true, wordI = -1;
+  function dmUpdate() {
+    const v = lvl.v, p = v / 100;
+    ldNum.textContent = String(Math.round(v)).padStart(3, "0");
+    ldBar.style.transform = "scaleX(" + p + ")";
+    let wi = 0; dmWords.forEach((w, i) => { if (v >= w[0]) wi = i; });
+    if (wi !== wordI) { wordI = wi; ldTxt.textContent = dmWords[wi][1]; }
+    dmSvg.style.setProperty("--gw", (1.5 + 9 * p * p).toFixed(2) + "px");
+    dmSvg.style.setProperty("--cw", (.7 + 2.4 * p).toFixed(2) + "px");
+    cracks.forEach(cr => {
+      const k = Math.max(0, Math.min(1, (p - cr.delay) / .5));
+      cr.g.style.strokeDashoffset = cr.c.style.strokeDashoffset = (1 - k).toFixed(3);
+      cr.k = k;
+    });
+    if (shake) gsap.set(dm, { x: (Math.random() - .5) * p * 7, y: (Math.random() - .5) * p * 7 });
+    /* water spits out of the cracks */
+    if (Math.random() < p * .45) {
+      const cr = cracks[(Math.random() * cracks.length) | 0];
+      if (cr.k > .25) {
+        const idx = 1 + ((Math.random() * Math.floor((cr.pts.length - 1) * cr.k)) | 0);
+        const q = cr.pts[Math.min(idx, cr.pts.length - 1)];
+        splash(q[0] * DW / 100, q[1] * DH / 100, 1 + ((p * 3) | 0), .5 + p * .5);
       }
-    })
-    .add(() => ($("#ldTxt").textContent = "Reservoir full. Opening the sluice."))
-    .to(".valve", { rotation: 300, transformOrigin: "50% 50%", duration: .7, ease: "back.out(1.6)" }, "+=.15")
-    .add(() => {
-      loader.classList.add("on");
-      const r = $(".tank").getBoundingClientRect();
-      splash(r.left + r.width / 2, r.top + r.height * .2, 34, 1.5);
-      ripple(r.left + r.width / 2, r.top + r.height * .25, 1.2, 3);
-    }, "-=.3")
-    .to(".loader__flash", { opacity: 1, duration: .12 }, "+=.1")
+    }
+  }
+
+  function dmBurst() {
+    shake = false;
+    gsap.set(dm, { x: 0, y: 0 });
+    loader.style.background = "transparent";
+    const cx = dmC[0] * DW / 100, cy = dmC[1] * DH / 100;
+    splash(cx, cy, 80, 2.4);
+    for (let i = 0; i < 4; i++) setTimeout(() => ripple(cx + rand(-160, 160), cy + rand(-90, 160), 2, 2), i * 110);
+  }
+
+  const burstD = Math.max(DW, DH);
+  gsap.timeline()
+    .to(lvl, { v: 100, duration: 2.7, ease: "power2.in", onUpdate: dmUpdate })
+    .add("burst", "+=.12")
+    .add(dmBurst, "burst")
+    .to(".dm__ui, #dmCracks", { opacity: 0, duration: .2 }, "burst")
+    .to(shards.map(s => s.el), {
+      x: i => Math.cos(shards[i].mid) * burstD * rand(.8, 1.3), y: i => Math.sin(shards[i].mid) * burstD * rand(.8, 1.3),
+      rotation: () => rand(-30, 30), scale: 1.3, duration: 1.05, ease: "power3.in", stagger: { each: .02, from: "random" }
+    }, "burst")
+    .fromTo(".loader__flash", { opacity: 0 }, { opacity: .9, duration: .08 }, "burst")
     .to(".loader__flash", { opacity: 0, duration: .5 })
-    .to(loader, { clipPath: "inset(0% 0% 100% 0%)", duration: 1, ease: "expo.inOut" }, "-=.45")
-    .add(heroIntro, "-=.6")
+    .to(dmWater, { yPercent: 106, duration: 1.15, ease: "expo.in" }, "burst+=.5")
+    .add(heroIntro, "burst+=.75")
     .add(() => {
-      tankRun = false;
       loader.remove();
       document.body.classList.remove("loading");
       lenis && lenis.start();
       ScrollTrigger.refresh();
       sizeWater();
-    });
+    }, "burst+=1.8");
 
   function heroIntro() {
     gsap.to(".top", { opacity: 1, y: 0, duration: 1, ease: "power3.out", startAt: { y: -30 } });
