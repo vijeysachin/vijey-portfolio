@@ -2,6 +2,7 @@
    Vijey Sachin A | Portfolio v3 (Tamil Nadu PWD)
    GSAP + ScrollTrigger + Lenis, a WebGL water surface,
    and hand-made canvas effects (droplets + ripples).
+   v4: day / night theme + the Tamil Nadu PWD water lorry.
    If the CDN libraries or WebGL fail, the page stays fully readable.
    ========================================================= */
 (() => {
@@ -12,7 +13,6 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const SVGNS = "http://www.w3.org/2000/svg";
-  const AQUA = "#6FE3F5", PEARL = "#EEF3F1";
 
   const reduce  = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine    = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -30,6 +30,14 @@
     if (parent) parent.appendChild(el);
     return el;
   };
+
+  /* ---------------------------------------------------------
+     Theme: night (the original look) or day (light mode)
+     --------------------------------------------------------- */
+  const root = document.documentElement;
+  const THEME_KEY = "vs-theme";
+  let theme = root.getAttribute("data-theme") === "day" ? "day" : "night";
+  const isDay = () => theme === "day";
 
   /* ---------------------------------------------------------
      Text splitter: wraps words / characters in spans,
@@ -111,12 +119,13 @@
         g.r += (g.max - g.r) * .06 + .4;
         g.life = 1 - g.r / g.max;
         if (g.life <= .02) { rings.splice(i, 1); continue; }
-        fctx.strokeStyle = `rgba(175,240,255,${g.life * .75})`;
+        const day = isDay();
+        fctx.strokeStyle = day ? `rgba(18,125,190,${g.life * .8})` : `rgba(175,240,255,${g.life * .75})`;
         fctx.lineWidth = 1.6 * g.life + .3;
         fctx.beginPath();
         fctx.ellipse(g.x, g.y, g.r, g.r * .55, 0, 0, Math.PI * 2);
         fctx.stroke();
-        fctx.strokeStyle = `rgba(255,255,255,${g.life * .3})`;
+        fctx.strokeStyle = day ? `rgba(8,90,150,${g.life * .3})` : `rgba(255,255,255,${g.life * .3})`;
         fctx.beginPath();
         fctx.ellipse(g.x, g.y, g.r * .72, g.r * .4, 0, 0, Math.PI * 2);
         fctx.stroke();
@@ -131,8 +140,8 @@
         fctx.translate(d.x, d.y); fctx.rotate(ang);
         const g = fctx.createRadialGradient(-r * .3, -r * .3, 0, 0, 0, r * 1.4);
         g.addColorStop(0, `rgba(255,255,255,${d.life})`);
-        g.addColorStop(.5, `rgba(160,235,252,${d.life * .85})`);
-        g.addColorStop(1, `rgba(60,170,210,0)`);
+        g.addColorStop(.5, isDay() ? `rgba(60,170,230,${d.life * .9})` : `rgba(160,235,252,${d.life * .85})`);
+        g.addColorStop(1, isDay() ? `rgba(10,110,180,0)` : `rgba(60,170,210,0)`);
         fctx.fillStyle = g;
         fctx.beginPath();
         fctx.ellipse(0, 0, r * (1 + Math.min(sp * .12, 1.2)), r, 0, 0, Math.PI * 2);
@@ -235,8 +244,8 @@
     for (let i = 0; i <= BAYS; i++) {
       const x = SPL.x0 + i * (bayW + PIER);
       svgEl("rect", { x, y: SPL.top, width: PIER, height: SPL.base - SPL.top }, piers);
-      svgEl("rect", { x: x - 4, y: 182, width: PIER + 8, height: 16, fill: "#24455A" }, piers);
-      svgEl("rect", { x: x - 4, y: 180, width: PIER + 8, height: 2, fill: "#4D7186" }, piers);
+      svgEl("rect", { x: x - 4, y: 182, width: PIER + 8, height: 16, fill: "#24455A", class: "pc" }, piers);
+      svgEl("rect", { x: x - 4, y: 180, width: PIER + 8, height: 2, fill: "#4D7186", class: "pl" }, piers);
     }
     for (let i = 0; i < BAYS; i++) {
       const bx = SPL.x0 + PIER + i * (bayW + PIER);
@@ -284,18 +293,19 @@
   const damSvg = $("#dam"), moonEl = $("#moon");
   const MAXL = 48;
   const W = { gl: null, ok: false, w: 0, h: 0, q: 1, f: 800, skyH: 400, u: {}, rip: new Float32Array(32), ripI: 0,
-              lamps: new Float32Array(MAXL * 3), nL: 0, moon: [0, 0, 30], dam: [0, 0, 0, 0], damE: 0, hillE: 0, fall: [0, 0, 0], fallOpen: 0, t0: performance.now() };
+              day: isDay() ? 1 : 0, lamps: new Float32Array(MAXL * 3), nL: 0, moon: [0, 0, 30], dam: [0, 0, 0, 0], damE: 0, hillE: 0, fall: [0, 0, 0], fallOpen: 0, t0: performance.now() };
 
   const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
   const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uScale, uTime, uFlow, uF, uSkyH, uLampOn, uLampN;
+uniform vec2 uRes; uniform float uScale, uTime, uFlow, uF, uSkyH, uLampOn, uLampN, uDay;
 uniform vec3 uMoon; uniform vec4 uDam; uniform vec2 uDamE; uniform vec3 uFall;
 uniform vec3 uLamps[${MAXL}]; uniform vec4 uRip[8];
 
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+vec2(7.1,3.7);a*=.5;}return s;}
 
 float waves(vec2 p,float det){
   float t=uTime*(.55+uFlow*.8);
@@ -321,18 +331,31 @@ float waves(vec2 p,float det){
 
 vec3 sky(float e,float x){
   float s=clamp(e/uSkyH,0.,1.);
-  vec3 c0=vec3(.071,.243,.322),c1=vec3(.043,.169,.239),c2=vec3(.016,.075,.122),c3=vec3(.004,.027,.051);
-  vec3 c=s<.15?mix(c0,c1,s/.15):(s<.55?mix(c1,c2,(s-.15)/.4):mix(c2,c3,(s-.55)/.45));
-  float g=length(vec2((x-uRes.x*.5)/(.6*uRes.x),e/(.4*uSkyH)));
-  c+=vec3(.91,.78,.49)*.16*clamp(1.-g/.7,0.,1.);
   float dm=length(vec2(x,e)-uMoon.xy);
-  vec3 mc=vec3(1.,.97,.88);
-  c+=mc*(1.-smoothstep(uMoon.z-1.5,uMoon.z+1.5,dm))*1.1;
-  c+=vec3(1.,.9,.7)*(.32*exp(-dm/(uMoon.z*1.6))+.12*exp(-dm/(uMoon.z*6.)));
+  vec3 c;
+  if(uDay>.5){
+    /* daylight: pale haze at the horizon, deep blue overhead, drifting clouds, a hot sun */
+    vec3 h0=vec3(.87,.95,.97),h1=vec3(.53,.78,.94),h2=vec3(.16,.46,.86);
+    c=s<.24?mix(h0,h1,s/.24):mix(h1,h2,smoothstep(.24,1.,s));
+    float cl=smoothstep(.5,.8,fbm(vec2(x*.0042+uTime*.006,e*.0105+3.)))*smoothstep(.03,.22,s)*(1.-smoothstep(.6,1.,s));
+    c=mix(c,vec3(1.),cl*.85);
+    float R=uMoon.z;
+    c+=vec3(1.,.93,.7)*(.5*exp(-dm/(R*3.))+.2*exp(-dm/(R*11.)));
+    c+=vec3(1.,.99,.92)*(1.-smoothstep(R-1.5,R+1.5,dm))*3.;
+  }else{
+    vec3 c0=vec3(.071,.243,.322),c1=vec3(.043,.169,.239),c2=vec3(.016,.075,.122),c3=vec3(.004,.027,.051);
+    c=s<.15?mix(c0,c1,s/.15):(s<.55?mix(c1,c2,(s-.15)/.4):mix(c2,c3,(s-.55)/.45));
+    float g=length(vec2((x-uRes.x*.5)/(.6*uRes.x),e/(.4*uSkyH)));
+    c+=vec3(.91,.78,.49)*.16*clamp(1.-g/.7,0.,1.);
+    vec3 mc=vec3(1.,.97,.88);
+    c+=mc*(1.-smoothstep(uMoon.z-1.5,uMoon.z+1.5,dm))*1.1;
+    c+=vec3(1.,.9,.7)*(.32*exp(-dm/(uMoon.z*1.6))+.12*exp(-dm/(uMoon.z*6.)));
+  }
   return c;
 }
 
 void main(){
+  bool day=uDay>.5;
   vec2 px=gl_FragCoord.xy/uScale;
   float yb=max(uRes.y-px.y,.6);
   float x=px.x-uRes.x*.5;
@@ -353,16 +376,19 @@ void main(){
   vec3 refl=sky(re,rx);
   /* hills + dam silhouette in the reflection */
   float hill=uDamE.y*(.86+.14*sin(rx*.011+1.3)*sin(rx*.004));
-  if(re<hill) refl=mix(refl,vec3(.024,.07,.1),.92);
+  if(re<hill) refl=day?mix(refl,vec3(.22,.42,.35),.86):mix(refl,vec3(.024,.07,.1),.92);
   float top=0.;
   if(rx>uDam.x&&rx<uDam.w){
     top=uDamE.x;
     if(rx<uDam.y) top*=(rx-uDam.x)/(uDam.y-uDam.x);
     if(rx>uDam.z) top*=(uDam.w-rx)/(uDam.w-uDam.z);
   }
-  if(re<top) refl=mix(vec3(.03,.075,.105),vec3(.075,.15,.2),clamp(re/max(top,1.),0.,1.));
+  if(re<top){
+    float k=clamp(re/max(top,1.),0.,1.);
+    refl=day?mix(vec3(.43,.54,.60),vec3(.80,.86,.89),k):mix(vec3(.03,.075,.105),vec3(.075,.15,.2),k);
+  }
   /* waterfall reflection */
-  if(rx>uFall.x&&rx<uFall.y&&re<top*.8) refl+=vec3(.55,.8,.88)*uFall.z*.55*(.6+.4*noise(vec2(rx*.2,uTime*6.)));
+  if(rx>uFall.x&&rx<uFall.y&&re<top*.8) refl+=vec3(.55,.8,.88)*uFall.z*(day?.4:.55)*(.6+.4*noise(vec2(rx*.2,uTime*6.)));
   /* lamps */
   float la=0.;
   for(int i=0;i<${MAXL};i++){
@@ -376,14 +402,16 @@ void main(){
 
   float cosT=clamp(dot(-rd,N),0.,1.);
   float F=.02+.98*pow(1.-cosT,5.);
-  vec3 deep=vec3(.004,.028,.045);
-  vec3 body=deep+vec3(.01,.09,.11)*clamp(h0*6.+.25,0.,1.)*clamp(2.2/z,0.,1.);
+  vec3 deep=day?vec3(.012,.17,.23):vec3(.004,.028,.045);
+  float sss=day?clamp(h0*5.+.5,0.,1.)*clamp(4./z,0.,1.):clamp(h0*6.+.25,0.,1.)*clamp(2.2/z,0.,1.);
+  vec3 body=deep+(day?vec3(.05,.34,.36):vec3(.01,.09,.11))*sss;
   vec3 col=mix(body,refl,F);
 
-  /* moon sparkle */
+  /* sun / moon sparkle on the ripples */
   vec3 Ld=normalize(vec3((uMoon.x-uRes.x*.5)/uF,uMoon.y/uF,1.));
   float sp=max(dot(R,Ld),0.);
-  col+=vec3(1.,.93,.78)*(pow(sp,2200.)*5.+pow(sp,260.)*.35);
+  if(day) col+=vec3(1.,.95,.8)*(pow(sp,3000.)*14.+pow(sp,600.)*1.5+pow(sp,90.)*.32+pow(sp,14.)*.07);
+  else col+=vec3(1.,.93,.78)*(pow(sp,2200.)*5.+pow(sp,260.)*.35);
 
   /* whitewater where the falls hit the river */
   float fx=smoothstep(uFall.x,uFall.x+18.,px.x)*(1.-smoothstep(uFall.y-18.,uFall.y,px.x));
@@ -391,7 +419,8 @@ void main(){
   col=mix(col,vec3(.82,.94,.98),clamp(foam,0.,1.)*.85);
 
   /* distance haze into the horizon */
-  col=mix(col,vec3(.05,.15,.2),smoothstep(30.,500.,z)*.55);
+  col=mix(col,day?vec3(.74,.88,.93):vec3(.05,.15,.2),smoothstep(30.,500.,z)*(day?.6:.55));
+  if(day) col=col/(1.+col*.35)*1.35;
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -412,7 +441,7 @@ void main(){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ["uRes", "uScale", "uTime", "uFlow", "uF", "uSkyH", "uLampOn", "uLampN", "uMoon", "uDam", "uDamE", "uFall", "uLamps", "uRip"]
+    ["uRes", "uScale", "uTime", "uFlow", "uF", "uSkyH", "uLampOn", "uLampN", "uDay", "uMoon", "uDam", "uDamE", "uFall", "uLamps", "uRip"]
       .forEach(n => (W.u[n] = gl.getUniformLocation(pr, n)));
     W.gl = gl;
     return true;
@@ -471,7 +500,8 @@ void main(){
     gl.uniform1f(u.uFlow, ev);
     gl.uniform1f(u.uF, W.f);
     gl.uniform1f(u.uSkyH, W.skyH);
-    gl.uniform1f(u.uLampOn, clamp01(ev * 1.3));
+    gl.uniform1f(u.uLampOn, W.day ? 0 : clamp01(ev * 1.3));
+    gl.uniform1f(u.uDay, W.day);
     gl.uniform1f(u.uLampN, W.nL);
     gl.uniform3f(u.uMoon, W.moon[0], W.moon[1], W.moon[2]);
     gl.uniform4f(u.uDam, W.dam[0], W.dam[1], W.dam[2], W.dam[3]);
@@ -486,6 +516,41 @@ void main(){
   if (!W.ok) document.documentElement.classList.add("no-gl");
   sizeWater();
   addEventListener("resize", sizeWater);
+
+  /* ---------------------------------------------------------
+     Day / night switch: a circle of daylight (or night) spreads from the button
+     --------------------------------------------------------- */
+  const themeBtn = $("#themeBtn"), metaTheme = $('meta[name="theme-color"]');
+  function applyTheme(t) {
+    theme = t;
+    root.setAttribute("data-theme", t);
+    W.day = t === "day" ? 1 : 0;
+    themeBtn.setAttribute("aria-checked", t === "day" ? "true" : "false");
+    if (metaTheme) metaTheme.setAttribute("content", t === "day" ? "#F2FAFD" : "#03101A");
+    sizeWater();                       /* the sun is bigger than the moon */
+  }
+  function setTheme(next, ox, oy) {
+    if (next === theme) return;
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    if (document.startViewTransition && !reduce) {
+      const r = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy));
+      root.style.setProperty("--vt-x", ox + "px");
+      root.style.setProperty("--vt-y", oy + "px");
+      root.style.setProperty("--vt-r", Math.ceil(r) + "px");
+      document.startViewTransition(() => applyTheme(next));
+    } else {
+      root.classList.add("theme-fade");
+      applyTheme(next);
+      setTimeout(() => root.classList.remove("theme-fade"), 700);
+    }
+    splash(ox, oy, 18, 1.1);
+    ripple(ox, oy, .7, 2);
+  }
+  themeBtn.setAttribute("aria-checked", isDay() ? "true" : "false");
+  themeBtn.addEventListener("click", () => {
+    const r = themeBtn.getBoundingClientRect();
+    setTheme(isDay() ? "night" : "day", r.left + r.width / 2, r.top + r.height / 2);
+  });
 
   let heroVisible = true;
   new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe($(".hero"));
@@ -598,7 +663,8 @@ void main(){
     (function loop() {
       if (visible) {
         ctx.clearRect(0, 0, Wd, Hd);
-        const R = 140;
+        const R = 140, day = isDay();
+        const cLine = day ? "10,120,170" : "111,227,245", cGold = day ? "170,105,10" : "232,199,126";
         nodes.forEach(n => {
           n.x += n.vx; n.y += n.vy;
           if (n.x < 0 || n.x > Wd) n.vx *= -1;
@@ -610,7 +676,7 @@ void main(){
           for (let j = i + 1; j < nodes.length; j++) {
             const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
             if (d < R) {
-              ctx.strokeStyle = `rgba(111,227,245,${(1 - d / R) * .2})`;
+              ctx.strokeStyle = `rgba(${cLine},${(1 - d / R) * (day ? .3 : .2)})`;
               ctx.lineWidth = 1;
               ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
               if (Math.random() < .0009) pulses.push({ a, b, t: 0 });
@@ -618,10 +684,10 @@ void main(){
           }
           const n = nodes[i], dm = Math.hypot(n.x - local.x, n.y - local.y);
           if (dm < 180) {
-            ctx.strokeStyle = `rgba(232,199,126,${(1 - dm / 180) * .5})`;
+            ctx.strokeStyle = `rgba(${cGold},${(1 - dm / 180) * .5})`;
             ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(local.x, local.y); ctx.stroke();
           }
-          ctx.fillStyle = "rgba(170,225,240,.6)";
+          ctx.fillStyle = day ? "rgba(14,110,160,.6)" : "rgba(170,225,240,.6)";
           ctx.beginPath(); ctx.arc(n.x, n.y, 1.8, 0, Math.PI * 2); ctx.fill();
         }
         for (let i = pulses.length - 1; i >= 0; i--) {
@@ -629,7 +695,7 @@ void main(){
           if (p.t >= 1) { pulses.splice(i, 1); continue; }
           const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
           const g = ctx.createRadialGradient(x, y, 0, x, y, 8);
-          g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(111,227,245,0)");
+          g.addColorStop(0, day ? "rgba(10,120,170,.95)" : "rgba(255,255,255,1)"); g.addColorStop(1, day ? "rgba(10,134,175,0)" : "rgba(111,227,245,0)");
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
         }
       }
@@ -773,6 +839,126 @@ void main(){
   const pwdLevel = $("#pwdLevel");
   pwdLevel.setAttribute("transform", "translate(0 40)");
 
+
+  /* ---------------------------------------------------------
+     Tamil Nadu PWD water lorry
+     - the water inside the tank really sloshes (a small spring model:
+       accelerate and it piles up at the back, brake and it surges forward)
+     - the wheels turn exactly as far as the lorry travels
+     - at the stop, the outlet opens and the tank drains onto the road
+     Works without GSAP too (parked, with gently moving water).
+     --------------------------------------------------------- */
+  const lz = {
+    truck: $("#truck"), stage: $("#lzStage"),
+    w1: $("#lzW1"), w2: $("#lzW2"), surf: $("#lzSurf"), spark: $("#lzSpark"), bub: $("#lzBubbles"),
+    tubeW: $("#lzTubeW"), valve: $("#lzValve"), brake: $("#lzBrake"),
+    stream: $("#lzStream"), stOut: $("#lzStOut"), stIn: $("#lzStIn"), stEnd: $("#lzStEnd"),
+    pud: $("#lzPuddle"), pudE: $("#lzPudE"), pudR1: $("#lzPudR1"), pudR2: $("#lzPudR2"),
+    pct: $("#lzPct"), bar: $("#lzBar"), spins: $$("#truck .lz-spin"),
+    S: { x: 0, level: ANIM ? 1 : .78, flow: 0, brake: 0, valve: 0, pud: 0 },   /* driven by the scroll timeline */
+    ang: 0, angV: 0, ph: 0, wheel: 0, lastX: 0, vx: 0, pvx: 0, vis: false, last: 0, tw: 1000, pc: -1, sT: 0, bubs: []
+  };
+  const lzTruckLeft = () => parseFloat(getComputedStyle(lz.truck).left) || 0;
+  const lzStartX = () => -(lzTruckLeft() + lz.truck.getBoundingClientRect().width + 80);
+  function lzMetrics() { lz.tw = lz.truck.getBoundingClientRect().width || 1000; }
+  lzMetrics(); addEventListener("resize", lzMetrics);
+
+  for (let i = 0; i < 10; i++) {
+    const c = svgEl("circle", { r: (1.2 + Math.random() * 2.8).toFixed(1), cx: 0, cy: 0 }, lz.bub);
+    lz.bubs.push({ c, x: rand(124, 376), y: rand(130, 226), s: rand(14, 36), p: rand(0, 6.28) });
+  }
+  new IntersectionObserver(([e]) => (lz.vis = e.isIntersecting), { rootMargin: "100px" }).observe(lz.stage);
+
+  (function lzFrame(now) {
+    requestAnimationFrame(lzFrame);
+    if (!lz.vis) { lz.last = now; return; }
+    const dt = Math.min(.05, Math.max(.001, (now - (lz.last || now)) / 1000)); lz.last = now;
+    const S = lz.S, day = isDay();
+
+    /* motion: how far the lorry moved, in drawing units */
+    const k = 1000 / lz.tw;
+    const dx = (S.x - lz.lastX) * k; lz.lastX = S.x;
+    lz.vx += (dx / dt - lz.vx) * Math.min(1, dt * 14);
+    const acc = Math.max(-4500, Math.min(4500, (lz.vx - lz.pvx) / dt)); lz.pvx = lz.vx;
+
+    /* wheels roll without slipping (tyre radius 44) */
+    lz.wheel += dx / 44 * 57.2958;
+    const rot = "rotate(" + lz.wheel.toFixed(2) + ")";
+    for (let i = 0; i < lz.spins.length; i++) lz.spins[i].setAttribute("transform", rot);
+    const bob = reduce ? 0 : Math.sin(now * .021) * Math.min(1.1, Math.abs(lz.vx) * .0009);
+    lz.truck.style.transform = ANIM ? "translate3d(" + S.x.toFixed(1) + "px," + bob.toFixed(2) + "px,0)" : "";
+
+    /* water sloshing: a damped spring pushed by the acceleration */
+    lz.angV += (-62 * lz.ang - 3.4 * lz.angV + .0065 * acc) * dt;
+    lz.ang += lz.angV * dt;
+    lz.ang = Math.max(-.42, Math.min(.42, lz.ang));
+    const slope = Math.tan(lz.ang) * .55;
+    const A = 1.6 + Math.min(9, Math.abs(lz.angV) * 10 + Math.abs(lz.vx) * .0035 + S.flow * 1.2);
+    if (!reduce) lz.ph += dt * (1.4 + Math.abs(lz.vx) * .004 + S.flow * 1.6);
+    const yL = 222 - S.level * 108;
+    let d1 = "M108 244", d2 = "M108 244", ds = "";
+    for (let x = 108, i = 0; x <= 392; x += 8, i++) {
+      const base = yL + (x - 250) * slope;
+      const y1 = base + A * Math.sin(x * .05 + lz.ph) + A * .4 * Math.sin(x * .12 - lz.ph * 1.4);
+      const y2 = base + 2.5 + A * .85 * Math.sin(x * .045 - lz.ph * .8 + 1.6);
+      d1 += "L" + x + " " + y1.toFixed(1); d2 += "L" + x + " " + y2.toFixed(1);
+      ds += (i ? "L" : "M") + x + " " + y1.toFixed(1);
+    }
+    lz.w1.setAttribute("d", d1 + "L392 244Z");
+    lz.w2.setAttribute("d", d2 + "L392 244Z");
+    lz.surf.setAttribute("d", ds);
+    let sp = "";
+    for (let i = 0; i < 4; i++) {
+      const sx = 124 + ((lz.ph * 38 + i * 71) % 250);
+      const sy = yL + (sx - 250) * slope + A * Math.sin(sx * .05 + lz.ph) - 2;
+      sp += "M" + sx.toFixed(1) + " " + sy.toFixed(1) + "l7 0";
+    }
+    lz.spark.setAttribute("d", sp);
+    if (!reduce) for (const b of lz.bubs) {
+      b.y -= b.s * dt * (1 + S.flow * 1.6 + Math.abs(lz.vx) * .002);
+      if (b.y < yL + 5) { b.y = 225; b.x = rand(124, 376); }
+      b.c.setAttribute("cx", (b.x + Math.sin(b.y * .08 + b.p) * 3).toFixed(1));
+      b.c.setAttribute("cy", b.y.toFixed(1));
+    }
+    const th = Math.max(0, S.level * 108 + 4);
+    lz.tubeW.setAttribute("y", (226 - th).toFixed(1)); lz.tubeW.setAttribute("height", th.toFixed(1));
+
+    /* brake light + valve wheel */
+    lz.brake.setAttribute("opacity", (S.brake * (day ? .3 : 1)).toFixed(2));
+    lz.valve.setAttribute("transform", "rotate(" + (S.valve * 540).toFixed(1) + ")");
+
+    /* the outlet: stream, splash, puddle */
+    const f = S.flow;
+    lz.stream.setAttribute("opacity", f > .01 ? 1 : 0);
+    if (f > .01) {
+      const ex = -28 - 24 * f;
+      const d = "M14 273 C" + (-6 - 10 * f).toFixed(1) + " 273 " + (-22 - 16 * f).toFixed(1) + " 302 " + ex.toFixed(1) + " 342";
+      lz.stOut.setAttribute("d", d); lz.stIn.setAttribute("d", d);
+      lz.stOut.setAttribute("stroke-width", (1 + 8 * f).toFixed(1));
+      lz.stIn.setAttribute("stroke-width", (.6 + 3 * f).toFixed(1));
+      lz.stEnd.setAttribute("cx", ex.toFixed(1));
+      lz.pudE.setAttribute("cx", (ex - 8).toFixed(1));
+      lz.pudR1.setAttribute("cx", (ex - 8).toFixed(1)); lz.pudR2.setAttribute("cx", (ex - 8).toFixed(1));
+      lz.sT += dt;
+      if (lz.sT > .05 && f > .2) {
+        lz.sT = 0;
+        const r = lz.stEnd.getBoundingClientRect();
+        splash(r.left, r.top, 1 + ((f * 2) | 0), .3 + .5 * f);
+        if (Math.random() < .12) ripple(r.left - rand(0, 30), r.top, .45, 1);
+      }
+    }
+    lz.pud.setAttribute("opacity", Math.min(1, S.pud * 4).toFixed(2));
+    if (S.pud > .001) {
+      const rx = 6 + 118 * S.pud, ry = 2 + 13 * S.pud;
+      lz.pudE.setAttribute("rx", rx.toFixed(1)); lz.pudE.setAttribute("ry", ry.toFixed(1));
+      lz.pudR1.setAttribute("rx", (rx * .55).toFixed(1)); lz.pudR1.setAttribute("ry", (ry * .55).toFixed(1));
+      lz.pudR2.setAttribute("rx", (rx * .55).toFixed(1)); lz.pudR2.setAttribute("ry", (ry * .55).toFixed(1));
+    }
+
+    const pc = Math.round(S.level * 100);
+    if (pc !== lz.pc) { lz.pc = pc; lz.pct.textContent = pc; lz.bar.style.transform = "scaleX(" + S.level.toFixed(3) + ")"; }
+  })(0);
+
   /* ---------------------------------------------------------
      No GSAP? Stop here: the page is already readable.
      --------------------------------------------------------- */
@@ -832,7 +1018,8 @@ void main(){
     tctx.save();
     tctx.beginPath(); tctx.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); tctx.clip();
     const bg = tctx.createRadialGradient(S / 2, S * .35, 10, S / 2, S / 2, S / 2);
-    bg.addColorStop(0, "#0A2A3E"); bg.addColorStop(1, "#020B13");
+    const dayL = isDay();
+    bg.addColorStop(0, dayL ? "#F6FCFE" : "#0A2A3E"); bg.addColorStop(1, dayL ? "#C4E7F3" : "#020B13");
     tctx.fillStyle = bg; tctx.fillRect(0, 0, S, S);
     const L = S - (lvl.v / 100) * (S - 18) - 4;
     const wave = (amp1, f1, sp1, amp2, f2, sp2, ph) => {
@@ -860,7 +1047,7 @@ void main(){
       tctx.beginPath(); tctx.arc(b.x + Math.sin(b.y * .08) * 2, b.y, b.r, 0, Math.PI * 2); tctx.stroke();
     });
     tctx.restore();
-    tctx.fillStyle = "rgba(255,255,255,.08)";
+    tctx.fillStyle = dayL ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.08)";
     tctx.beginPath(); tctx.ellipse(S * .34, S * .24, 34, 13, -.6, 0, Math.PI * 2); tctx.fill();
     requestAnimationFrame(tankLoop);
   })();
@@ -906,8 +1093,8 @@ void main(){
 
     /* a wave of light running through the name, forever */
     gsap.timeline({ repeat: -1, repeatDelay: 3.5, delay: 2.5 })
-      .to(nameChars, { color: AQUA, textShadow: "0 0 14px #6FE3F5, 0 0 34px rgba(111,227,245,.6)", duration: .14, stagger: .05 })
-      .to(nameChars, { color: PEARL, textShadow: "0 10px 40px rgba(0,0,0,.45)", duration: .6, stagger: .05 }, .2);
+      .to(nameChars, { "--lit": 1, duration: .14, stagger: .05 })
+      .to(nameChars, { "--lit": 0, duration: .6, stagger: .05 }, .2);
   }
 
   /* ---------------------------------------------------------
@@ -925,6 +1112,7 @@ void main(){
     .to(energy, { v: 1, duration: 1.4 }, 0)
     .to(".scene", { scale: 1.22, duration: 1.6 }, 0)
     .to(lights, { opacity: .95, duration: .04, stagger: { amount: 1.2, from: "random" } }, .2)
+    .to("#heroLine2", { "--shade": 1, duration: .5 }, 1.0)
     .to(line2Chars, { opacity: 1, yPercent: 0, rotateX: 0, duration: .5, stagger: .025, ease: "power2.out" }, 1.0)
     .to("#heroLine2 small", { opacity: 1, y: 0, duration: .4 }, 1.5)
     .to(".scene", { scale: 3.4, duration: 1.5, ease: "power2.in" }, 1.6)
@@ -1094,6 +1282,28 @@ void main(){
     });
   });
 
+  /* ---------------------------------------------------------
+     LORRY: scroll sends the lorry in, it brakes, the outlet opens
+     --------------------------------------------------------- */
+  const lzTL = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: "#lorry", start: "top top", end: "+=260%", scrub: .8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, onRefresh: lzMetrics }
+  });
+  lzTL
+    .fromTo(lz.S, { x: lzStartX }, { x: 0, duration: 4.2, ease: "power2.out" }, 0)
+    .to(lz.S, { brake: 1, duration: .3 }, 3.5)
+    .to(lz.S, { valve: 1, duration: .8, ease: "power2.inOut" }, 4.3)
+    .to(lz.S, { brake: 0, duration: .4 }, 4.6)
+    .to(lz.S, { flow: 1, duration: .7, ease: "power1.out" }, 4.7)
+    .to(lz.S, { level: .34, duration: 4.6 }, 4.8)
+    .to(lz.S, { pud: 1, duration: 3.6, ease: "power1.out" }, 5)
+    .to(lz.S, { flow: 0, valve: 0, duration: .6, ease: "power1.in" }, 9.3)
+    .to({}, { duration: .5 });
+  gsap.from(".lorry__head > *", {
+    y: 50, opacity: 0, duration: 1, stagger: .1, ease: "expo.out", clearProps: "opacity,transform",
+    scrollTrigger: { trigger: "#lorry", start: "top 65%", toggleActions: "play none none reverse" }
+  });
+
   /* the PWD letters fill with water */
   const pwdFill = { y: 262 };
   const setPwd = () => pwdLevel.setAttribute("transform", `translate(0 ${pwdFill.y.toFixed(1)})`);
@@ -1128,8 +1338,8 @@ void main(){
     scrollTrigger: { trigger: "#aboutBig", start: "top 80%", end: "bottom 45%", scrub: .6 }
   });
   aboutWords.forEach((w, i) => {
-    aboutTL.to(w, { opacity: 1, color: AQUA, textShadow: "0 0 18px rgba(111,227,245,.8)", duration: .3 }, i * .12)
-           .to(w, { color: PEARL, textShadow: "0 0 0 rgba(111,227,245,0)", duration: .6 }, i * .12 + .3);
+    aboutTL.to(w, { opacity: 1, "--lit": 1, duration: .3 }, i * .12)
+           .to(w, { "--lit": 0, duration: .6 }, i * .12 + .3);
   });
 
   /* tanks fill up */
