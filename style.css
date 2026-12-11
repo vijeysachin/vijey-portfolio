@@ -52,28 +52,39 @@ section{scroll-margin-top:70px}
 .w{display:inline-block;white-space:nowrap}
 .ch{display:inline-block;will-change:transform}
 
-/* ================= LOADER ================= */
+/* ================= INTRO: the dam cracks open ================= */
 .loader{
-  position:fixed;inset:0;z-index:200;display:grid;place-items:center;
-  background:radial-gradient(60% 60% at 50% 50%,#0A2638,var(--ink));
-  animation:loader-failsafe 0s 8s forwards;
+  position:fixed;inset:0;z-index:200;overflow:hidden;
+  --dm-a:#21465E;--dm-b:#0A1E2D;--dm-joint:rgba(2,10,16,.6);--dm-glow:rgba(111,227,245,.62);--dm-core:#fff;
+  background:linear-gradient(#21465E,#0A1E2D);
+  animation:loader-failsafe 0s 9s forwards;
 }
+html[data-theme="day"] .loader{--dm-a:#C6D5DD;--dm-b:#8DA5B2;--dm-joint:rgba(55,85,104,.5);--dm-glow:rgba(14,150,205,.6);background:linear-gradient(#C6D5DD,#8DA5B2)}
 @keyframes loader-failsafe{to{visibility:hidden;opacity:0}}
-.loader__box{display:flex;align-items:center;gap:2.4rem}
-.tank{position:relative;width:150px;height:150px;border-radius:50%;
-  box-shadow:inset 0 0 0 2px rgba(111,227,245,.35),inset 0 0 30px rgba(0,0,0,.6),0 0 0 8px #071C2B,0 0 0 9px var(--ink-3)}
-.tank canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
-.valve{position:absolute;right:-22px;bottom:-14px;width:62px;height:62px;filter:drop-shadow(0 4px 10px #000)}
-.valve circle{fill:none;stroke:#C9A66B;stroke-width:7}
-.valve path{stroke:#C9A66B;stroke-width:5;stroke-linecap:round}
-.valve .valve__hub{fill:#C9A66B;stroke:none}
-.loader.on .valve circle,.loader.on .valve path{stroke:var(--gold)}
-.loader__num{font-family:var(--display);font-weight:800;font-size:clamp(4rem,10vw,7rem);line-height:.85;color:var(--aqua);text-shadow:var(--glow);font-variant-numeric:tabular-nums lining-nums}
+body.loading #fx{z-index:210}
+.dm{position:absolute;inset:0;will-change:transform}
+.dm__water{position:absolute;inset:-4% 0 0;z-index:1;background:linear-gradient(#D4F8FF,#4CCBEA 28%,#0B5C80 100%)}
+.dm__water::before{content:"";position:absolute;left:0;right:0;top:-26px;height:52px;
+  background:radial-gradient(circle at 50% 100%,#D4F8FF 62%,transparent 64%) 0 0/90px 52px repeat-x}
+.dm__shards{position:absolute;inset:0;z-index:2}
+.dm__shard{position:absolute;inset:0;will-change:transform;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 calc(11vh - 2px),var(--dm-joint) calc(11vh - 2px) 11vh),
+    repeating-linear-gradient(90deg,transparent 0 calc(16vw - 2px),var(--dm-joint) calc(16vw - 2px) 16vw),
+    radial-gradient(60% 50% at 50% 50%,rgba(255,255,255,.07),transparent),
+    linear-gradient(var(--dm-a),var(--dm-b))}
+.dm__cracks{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.dm-g{fill:none;stroke:var(--dm-glow);stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--gw,2px);filter:drop-shadow(0 0 6px var(--dm-glow))}
+.dm-c{fill:none;stroke:var(--dm-core);stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--cw,1px)}
+.dm__ui{position:absolute;z-index:4;left:50%;bottom:11vh;transform:translateX(-50%);text-align:center;padding:1.1rem 1.8rem 1rem;border-radius:16px;
+  background:rgba(3,16,26,.55);backdrop-filter:blur(8px);border:1px solid rgba(111,227,245,.25)}
+html[data-theme="day"] .dm__ui{background:rgba(255,255,255,.72);border-color:rgba(10,134,175,.3)}
+.loader__num{font-family:var(--display);font-weight:800;font-size:clamp(3.4rem,9vw,6rem);line-height:.85;color:var(--aqua);text-shadow:var(--glow);font-variant-numeric:tabular-nums lining-nums}
 .loader__num small{font-size:.4em;margin-left:.15em;color:var(--gold);text-shadow:none}
-.loader__bar{width:220px;height:2px;background:var(--ink-3);margin-top:1rem;overflow:hidden}
+.loader__bar{width:220px;max-width:70vw;height:2px;background:var(--ink-3);margin:1rem auto 0;overflow:hidden}
 .loader__bar i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--aqua));transform-origin:left;transform:scaleX(0)}
 .loader__txt{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:.7rem}
-.loader__flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,var(--aqua) 30%,transparent 75%);opacity:0;pointer-events:none}
+.loader__flash{position:absolute;inset:0;z-index:5;background:radial-gradient(circle,#fff,var(--aqua) 30%,transparent 75%);opacity:0;pointer-events:none}
 
 /* ================= FX + CURSOR ================= */
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:150;pointer-events:none}
@@ -564,7 +575,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
   .code pre{font-size:.68rem}
   .hud{display:none}
   .anim .journey__hud{top:4.6rem}
-  .loader__box{flex-direction:column;gap:1.6rem;text-align:center}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -659,14 +669,6 @@ html[data-theme="day"] .rail{background:rgba(10,106,147,.14)}
 html[data-theme="day"] .cursor__dot{background:radial-gradient(circle at 35% 30%,#fff,#6FD6F0 45%,#0A86AF);box-shadow:0 0 8px rgba(10,134,175,.8),0 0 16px rgba(10,134,175,.4)}
 html[data-theme="day"] .cursor__ring{border-color:rgba(10,134,175,.6)}
 html[data-theme="day"] .cursor.is-hover .cursor__ring{background:rgba(10,134,175,.08);border-color:var(--gold)}
-
-/* loader */
-html[data-theme="day"] .loader{background:radial-gradient(60% 60% at 50% 50%,#FFFFFF,#CDEAF4)}
-html[data-theme="day"] .tank{box-shadow:inset 0 0 0 2px rgba(10,134,175,.4),inset 0 0 22px rgba(10,100,140,.25),0 0 0 8px #fff,0 0 0 9px #9CCADD}
-html[data-theme="day"] .valve circle,html[data-theme="day"] .valve path{stroke:#B0802F}
-html[data-theme="day"] .valve .valve__hub{fill:#B0802F}
-html[data-theme="day"] .loader.on .valve circle,html[data-theme="day"] .loader.on .valve path{stroke:#D69A1E}
-html[data-theme="day"] .loader__flash{background:radial-gradient(circle,#fff,#7FD9F0 30%,transparent 75%)}
 
 /* ---------- HERO (the dam by daylight) ---------- */
 html[data-theme="day"] .hero{color:#fff;--pearl:#fff;--soft:#EAF8FD;--muted:#D6EEF7;--aqua:#C2F4FF;--gold:#FFE08F;--aqua-rgb:194,244,255;--ink-3:rgba(255,255,255,.4)}
