@@ -33,21 +33,16 @@
   </defs>
 </svg>
 
-<!-- ============ LOADER: the reservoir fills ============ -->
+<!-- ============ INTRO: the dam cracks open ============ -->
 <div class="loader" id="loader" aria-hidden="true">
-  <div class="loader__box">
-    <div class="tank">
-      <canvas id="ldTank" width="240" height="240"></canvas>
-      <svg class="valve" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="38"/>
-        <path d="M50 12V88M12 50H88M23 23L77 77M77 23L23 77"/>
-        <circle cx="50" cy="50" r="9" class="valve__hub"/>
-      </svg>
-    </div>
-    <div>
+  <div class="dm">
+    <div class="dm__water"></div>
+    <div class="dm__shards" id="dmShards"></div>
+    <svg class="dm__cracks" id="dmCracks"></svg>
+    <div class="dm__ui">
       <div class="loader__num"><span id="ldNum">000</span><small>%</small></div>
       <div class="loader__bar"><i id="ldBar"></i></div>
-      <p class="loader__txt" id="ldTxt">Filling the reservoir</p>
+      <p class="loader__txt" id="ldTxt">Holding back the reservoir</p>
     </div>
   </div>
   <div class="loader__flash"></div>
