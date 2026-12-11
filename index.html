@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vijey Sachin A | .NET Full Stack Developer, Tamil Nadu PWD</title>
 <meta name="description" content="Vijey Sachin A: .NET full stack developer with 2.5 years of MS SQL experience, now a Government employee at the Tamil Nadu Public Works Department (PWD).">
 <meta name="theme-color" content="#03101A">
+<script>try{var t=localStorage.getItem("vs-theme");if(t==="day"||t==="night"){document.documentElement.setAttribute("data-theme",t);if(t==="day")document.querySelector('meta[name="theme-color"]').setAttribute("content","#F2FAFD")}}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800&family=Manrope:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800&family=Manrope:wght@300;400;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Tamil:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,6 +21,15 @@
     <linearGradient id="tankGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#B5F3FF"/><stop offset=".12" stop-color="#4CCBEA"/><stop offset="1" stop-color="#0A4E6D"/>
     </linearGradient>
+    <filter id="cloudBlur" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4.5"/></filter>
+    <symbol id="cloudA" viewBox="0 0 300 100">
+      <g fill="#fff" filter="url(#cloudBlur)">
+        <ellipse cx="80" cy="66" rx="64" ry="20" opacity=".95"/><ellipse cx="140" cy="50" rx="58" ry="28" opacity=".98"/>
+        <ellipse cx="200" cy="62" rx="62" ry="22" opacity=".95"/><ellipse cx="120" cy="72" rx="96" ry="16" opacity=".9"/>
+        <ellipse cx="238" cy="72" rx="46" ry="13" opacity=".85"/>
+      </g>
+      <ellipse cx="150" cy="82" rx="110" ry="9" fill="#9CC4DA" opacity=".28" filter="url(#cloudBlur)"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -66,6 +76,7 @@
       <li><a href="#skills">Skills</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#ai">AI</a></li>
+      <li class="nav__theme"><button class="theme" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Day mode" title="Switch between night and day"><span class="theme__stars" aria-hidden="true"></span><span class="theme__cloud" aria-hidden="true"></span><span class="theme__knob" aria-hidden="true"></span></button></li>
       <li><a class="cta" href="#contact" data-magnetic>Contact</a></li>
     </ul>
   </nav>
@@ -77,7 +88,18 @@
 <section class="hero" aria-label="Introduction">
   <div class="hero__stage">
     <div class="scene" aria-hidden="true">
-      <div class="sky"><span class="moon" id="moon"></span></div>
+      <div class="sky">
+        <div class="clouds">
+          <svg class="cl cl1" viewBox="0 0 300 100"><use href="#cloudA"/></svg>
+          <svg class="cl cl2" viewBox="0 0 300 100"><use href="#cloudA"/></svg>
+          <svg class="cl cl3" viewBox="0 0 300 100"><use href="#cloudA"/></svg>
+          <svg class="cl cl4" viewBox="0 0 300 100"><use href="#cloudA"/></svg>
+          <svg class="bird b1" viewBox="0 0 28 12"><path d="M1 8 Q7 1 14 8 Q21 1 27 8"/></svg>
+          <svg class="bird b2" viewBox="0 0 28 12"><path d="M1 8 Q7 1 14 8 Q21 1 27 8"/></svg>
+          <svg class="bird b3" viewBox="0 0 28 12"><path d="M1 8 Q7 1 14 8 Q21 1 27 8"/></svg>
+        </div>
+        <span class="moon" id="moon"></span>
+      </div>
 
       <svg class="dam" id="dam" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice">
         <defs>
@@ -116,23 +138,23 @@
 
         <!-- hills -->
         <path fill="url(#hillFar)" d="M0 250 Q120 190 260 222 T520 196 T820 186 T1120 200 T1380 178 T1600 236 V400 H0Z"/>
-        <path fill="#061520" d="M0 300 Q90 262 170 290 L170 400 H0Z M1430 290 Q1520 250 1600 282 V400 H1430Z"/>
+        <path class="hillNear" fill="#061520" d="M0 300 Q90 262 170 290 L170 400 H0Z M1430 290 Q1520 250 1600 282 V400 H1430Z"/>
 
         <!-- dam wall -->
         <g id="damG">
           <path fill="url(#damFace)" d="M96 400 L172 238 H1428 L1504 400Z"/>
           <path fill="url(#joints)" d="M96 400 L172 238 H1428 L1504 400Z"/>
-          <rect x="164" y="228" width="1272" height="10" fill="#2B4B60"/>
-          <rect x="164" y="228" width="1272" height="2"  fill="#4D7186" opacity=".8"/>
+          <rect class="dcrest" x="164" y="228" width="1272" height="10" fill="#2B4B60"/>
+          <rect class="dcrest2" x="164" y="228" width="1272" height="2"  fill="#4D7186" opacity=".8"/>
 
           <!-- intake towers -->
-          <rect x="318" y="150" width="50" height="80" fill="#17334A"/>
-          <rect x="314" y="142" width="58" height="10" fill="#2B4B60"/>
-          <rect x="1232" y="150" width="50" height="80" fill="#17334A"/>
-          <rect x="1228" y="142" width="58" height="10" fill="#2B4B60"/>
+          <rect class="dtow" x="318" y="150" width="50" height="80" fill="#17334A"/>
+          <rect class="dtowc" x="314" y="142" width="58" height="10" fill="#2B4B60"/>
+          <rect class="dtow" x="1232" y="150" width="50" height="80" fill="#17334A"/>
+          <rect class="dtowc" x="1228" y="142" width="58" height="10" fill="#2B4B60"/>
 
           <!-- spillway: bridge, piers, openings -->
-          <rect x="556" y="196" width="488" height="12" fill="#2B4B60"/>
+          <rect class="dcrest" x="556" y="196" width="488" height="12" fill="#2B4B60"/>
           <g id="piers" fill="#1C3A4F"></g>
           <g id="openings" fill="#030B12"></g>
           <g id="falls"></g>
@@ -368,6 +390,215 @@
       </ul>
     </article>
 
+  </div>
+</section>
+
+<!-- ============ LORRY: Tamil Nadu PWD water on wheels ============ -->
+<section class="lorry" id="lorry" aria-label="Tamil Nadu PWD water lorry">
+  <div class="lorry__stage" id="lzStage">
+    <div class="lz-sky" aria-hidden="true">
+      <div class="clouds">
+        <svg class="cl cl1" viewBox="0 0 300 100"><use href="#cloudA"/></svg>
+        <svg class="cl cl2" viewBox="0 0 300 100"><use href="#cloudA"/></svg>
+        <svg class="cl cl3" viewBox="0 0 300 100"><use href="#cloudA"/></svg>
+      </div>
+      <span class="lz-orb"></span>
+    </div>
+
+    <svg class="lz-hills" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <symbol id="lzPalm" viewBox="-10 0 160 260">
+          <path d="M58 260 C54 200 62 140 70 96" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <g fill="currentColor">
+            <path d="M70 96 C48 70 20 66 -6 84 C22 76 46 82 70 96Z"/>
+            <path d="M70 96 C52 56 26 40 2 44 C30 52 50 68 70 96Z"/>
+            <path d="M70 96 C66 52 56 26 40 8 C62 26 72 54 70 96Z"/>
+            <path d="M70 96 C92 70 120 66 146 84 C118 76 94 82 70 96Z"/>
+            <path d="M70 96 C88 56 114 40 138 44 C110 52 90 68 70 96Z"/>
+            <path d="M70 96 C74 52 84 26 100 8 C78 26 68 54 70 96Z"/>
+            <path d="M70 96 C40 98 18 112 8 136 C28 116 48 108 70 96Z"/>
+            <path d="M70 96 C100 98 122 112 132 136 C112 116 92 108 70 96Z"/>
+            <circle cx="65" cy="101" r="4.5"/><circle cx="75" cy="103" r="4.5"/>
+          </g>
+        </symbol>
+      </defs>
+      <path class="lz-hf" d="M0 330 Q150 250 330 300 T640 280 T960 300 T1280 270 T1600 310 V420 H0Z"/>
+      <g class="lz-wt">
+        <path d="M986 236 L1040 208 L1094 236Z"/>
+        <rect x="996" y="236" width="88" height="46" rx="6"/>
+        <rect x="1004" y="282" width="6" height="116"/><rect x="1070" y="282" width="6" height="116"/>
+        <rect x="1030" y="282" width="6" height="116"/><rect x="1044" y="282" width="6" height="116"/>
+        <path d="M1004 330 L1076 296 M1076 330 L1004 296 M1004 372 L1076 338 M1076 372 L1004 338" stroke="currentColor" stroke-width="3" fill="none"/>
+      </g>
+      <path class="lz-hn" d="M0 380 Q200 332 420 366 T860 350 T1240 372 T1600 346 V420 H0Z"/>
+      <g class="lz-palms">
+        <use href="#lzPalm" x="86"   y="222" width="106" height="172"/>
+        <use href="#lzPalm" x="232"  y="252" width="80"  height="130"/>
+        <use href="#lzPalm" x="1190" y="262" width="70"  height="114"/>
+        <use href="#lzPalm" x="1310" y="212" width="118" height="192"/>
+        <use href="#lzPalm" x="1452" y="244" width="90"  height="146"/>
+      </g>
+    </svg>
+
+    <div class="lz-lamp" aria-hidden="true"><i class="lz-lamp__pole"></i><b class="lz-lamp__glow"></b></div>
+
+    <div class="wrap lorry__head">
+      <span class="chapter">Public works, on wheels</span>
+      <h2 class="h2">Water to<br>every street.</h2>
+      <p class="lead">From the reservoir to the street tap. Scroll to send the lorry.</p>
+    </div>
+
+    <div class="lz-hud" aria-hidden="true"><span>Tank</span><b id="lzPct">100</b><span>%</span><span class="hud__bar"><i id="lzBar"></i></span></div>
+
+    <div class="lz-road" aria-hidden="true"><span class="lz-curb"></span><span class="lz-dash"></span></div>
+
+    <svg class="lz-truck" id="truck" viewBox="0 0 1000 380" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="lzTankClip"><rect x="50" y="78" width="630" height="176" rx="62"/></clipPath>
+        <clipPath id="lzWinClip"><rect x="112" y="104" width="276" height="124" rx="46"/></clipPath>
+        <clipPath id="lzCabClip"><path d="M664 304 V140 Q664 122 684 120 H846 Q858 120 864 130 L888 186 Q892 194 892 204 V304 Z"/></clipPath>
+        <linearGradient id="lzShade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".2" stop-color="#fff" stop-opacity=".07"/>
+          <stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/>
+        </linearGradient>
+        <linearGradient id="lzIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lz-in0"/><stop offset="1" class="lz-in1"/></linearGradient>
+        <linearGradient id="lzWat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lz-wa0"/><stop offset=".35" class="lz-wa1"/><stop offset="1" class="lz-wa2"/></linearGradient>
+        <linearGradient id="lzGlass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/>
+          <stop offset=".62" stop-color="#fff" stop-opacity=".0"/><stop offset=".72" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".0"/>
+        </linearGradient>
+        <linearGradient id="lzBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3C8" stop-opacity=".62"/><stop offset=".5" stop-color="#FFE9A8" stop-opacity=".16"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></linearGradient>
+        <radialGradient id="lzGlow"><stop offset="0" stop-color="#FFF6D6" stop-opacity=".95"/><stop offset=".4" stop-color="#FFE39A" stop-opacity=".35"/><stop offset="1" stop-color="#FFE39A" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lzRed"><stop offset="0" stop-color="#FF5A4A" stop-opacity=".95"/><stop offset=".5" stop-color="#FF3A2A" stop-opacity=".35"/><stop offset="1" stop-color="#FF3A2A" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lzShadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <filter id="lzBlur"><feGaussianBlur stdDeviation="3"/></filter>
+        <g id="lzWheelArt">
+          <circle r="44" class="lz-tire"/>
+          <circle r="42" class="lz-tread" fill="none"/>
+          <circle r="34" class="lz-side" fill="none"/>
+          <circle r="25" class="lz-rim"/>
+          <circle r="25" fill="none" class="lz-rimline"/>
+          <g class="lz-holes"><circle cx="15" cy="0" r="4.6"/><circle cx="10.6" cy="10.6" r="4.6"/><circle cx="0" cy="15" r="4.6"/><circle cx="-10.6" cy="10.6" r="4.6"/><circle cx="-15" cy="0" r="4.6"/><circle cx="-10.6" cy="-10.6" r="4.6"/><circle cx="0" cy="-15" r="4.6"/><circle cx="10.6" cy="-10.6" r="4.6"/></g>
+          <circle r="7.5" class="lz-hub"/><circle cx="0" cy="-19" r="2.6" class="lz-valve"/>
+        </g>
+      </defs>
+
+      <!-- headlight beam + road light (night only) -->
+      <g class="lz-night-only">
+        <polygon class="lz-beam" points="946,222 1900,120 1900,372 946,240" fill="url(#lzBeam)"/>
+        <ellipse class="lz-beam" cx="1220" cy="344" rx="330" ry="18" fill="#FFEFC0" opacity=".24"/>
+      </g>
+
+      <!-- shadow + puddle + stream -->
+      <ellipse class="lz-shadow" cx="486" cy="343" rx="500" ry="14" fill="url(#lzShadow)"/>
+      <g id="lzPuddle" opacity="0">
+        <ellipse class="lz-pud" id="lzPudE" cx="-36" cy="343" rx="10" ry="3"/>
+        <ellipse class="lz-pudring" id="lzPudR1" cx="-36" cy="343" rx="30" ry="6"/>
+        <ellipse class="lz-pudring lz-pudring2" id="lzPudR2" cx="-36" cy="343" rx="30" ry="6"/>
+      </g>
+      <g id="lzStream" opacity="0">
+        <path class="lz-st-out" id="lzStOut" d="M14 273 C-6 273 -22 302 -28 342" fill="none" stroke-linecap="round"/>
+        <path class="lz-st-in" id="lzStIn" d="M14 273 C-6 273 -22 302 -28 342" fill="none" stroke-linecap="round"/>
+        <circle id="lzStEnd" cx="-28" cy="340" r="1" fill="none"/>
+      </g>
+
+      <!-- rear wheels -->
+      <g transform="translate(200 296)"><g class="lz-spin"><use href="#lzWheelArt"/></g></g>
+      <g transform="translate(318 296)"><g class="lz-spin"><use href="#lzWheelArt"/></g></g>
+
+      <!-- chassis, fuel tank, mudflap, rear bumper -->
+      <rect class="lz-chassis" x="44" y="254" width="700" height="20" rx="3"/>
+      <rect class="lz-fuel" x="430" y="272" width="120" height="38" rx="16"/>
+      <rect class="lz-fuel2" x="438" y="278" width="104" height="6" rx="3"/>
+      <rect class="lz-flap" x="140" y="296" width="14" height="42" rx="2"/><rect class="lz-flap-r" x="143" y="318" width="8" height="10"/>
+      <rect class="lz-bumper-r" x="34" y="256" width="18" height="32" rx="3"/>
+      <rect class="lz-tail" x="37" y="262" width="10" height="15" rx="2"/>
+      <ellipse class="lz-brake" id="lzBrake" cx="42" cy="270" rx="46" ry="34" fill="url(#lzRed)" opacity="0"/>
+
+      <!-- tank -->
+      <rect class="lz-tank" x="50" y="78" width="630" height="176" rx="62"/>
+      <g clip-path="url(#lzTankClip)">
+        <g class="lz-chev">
+          <polygon points="432,78 450,78 418,254 400,254"/><polygon points="464,78 482,78 450,254 432,254"/><polygon points="496,78 514,78 482,254 464,254"/>
+        </g>
+        <rect x="50" y="78" width="630" height="14" class="lz-topband"/>
+        <rect x="50" y="78" width="630" height="176" fill="url(#lzShade)"/>
+        <path class="lz-seam" d="M108 78 V254 M392 78 V254 M522 78 V254" fill="none"/>
+      </g>
+      <rect class="lz-tank-line" x="50" y="78" width="630" height="176" rx="62" fill="none"/>
+
+      <!-- rails and manholes on top -->
+      <path class="lz-rail" d="M130 80 V54 H610 V80 M300 54 V80 M470 54 V80" fill="none"/>
+      <ellipse class="lz-hatch" cx="236" cy="77" rx="32" ry="8"/><path class="lz-hatch" d="M206 77 Q236 52 266 77Z"/>
+      <ellipse class="lz-hatch" cx="560" cy="77" rx="28" ry="7"/><path class="lz-hatch" d="M534 77 Q560 55 586 77Z"/>
+
+      <!-- the water window -->
+      <g clip-path="url(#lzWinClip)">
+        <rect x="112" y="104" width="276" height="124" fill="url(#lzIn)"/>
+        <rect class="lz-baffle" x="196" y="104" width="6" height="124"/><rect class="lz-baffle" x="296" y="104" width="6" height="124"/>
+        <path id="lzW2" class="lz-w2" d="M0 0"/>
+        <path id="lzW1" class="lz-w1" d="M0 0" fill="url(#lzWat)"/>
+        <path id="lzSurf" class="lz-surf" d="M0 0" fill="none"/>
+        <g id="lzBubbles" class="lz-bub"></g>
+        <path class="lz-sparkle" d="M0 0" id="lzSpark" fill="none"/>
+        <polygon points="112,104 190,104 140,228 112,228" fill="url(#lzGlass)"/>
+        <path d="M128 112 Q250 100 372 112" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <rect class="lz-win-frame" x="112" y="104" width="276" height="124" rx="46" fill="none"/>
+      <rect class="lz-win-in" x="116" y="108" width="268" height="116" rx="42" fill="none"/>
+      <g class="lz-rivets"><circle cx="124" cy="116" r="2.6"/><circle cx="376" cy="116" r="2.6"/><circle cx="124" cy="216" r="2.6"/><circle cx="376" cy="216" r="2.6"/></g>
+
+      <!-- level gauge on the rear cap -->
+      <rect class="lz-tube" x="76" y="110" width="16" height="120" rx="8"/>
+      <rect class="lz-tubew" id="lzTubeW" x="79" y="226" width="10" height="0" rx="4"/>
+      <g class="lz-ticks"><path d="M94 124 H100 M94 148 H100 M94 172 H100 M94 196 H100 M94 220 H100"/></g>
+
+      <!-- Tamil Nadu PWD lettering -->
+      <g class="lz-lettering">
+        <text class="lz-tamil" x="602" y="124" text-anchor="middle" font-size="21" textLength="124" lengthAdjust="spacingAndGlyphs">தமிழ்நாடு அரசு</text>
+        <text class="lz-tamil" x="602" y="152" text-anchor="middle" font-size="21" textLength="132" lengthAdjust="spacingAndGlyphs">பொதுப்பணித் துறை</text>
+        <text class="lz-pwdtxt" x="602" y="204" text-anchor="middle" font-size="50">PWD</text>
+        <text class="lz-tamil" x="602" y="236" text-anchor="middle" font-size="15" textLength="60" lengthAdjust="spacingAndGlyphs">குடிநீர்</text>
+      </g>
+
+      <!-- outlet pipe + valve wheel -->
+      <rect class="lz-pipe" x="92" y="250" width="12" height="22"/>
+      <rect class="lz-pipe" x="12" y="266" width="92" height="10" rx="4"/>
+      <rect class="lz-flange" x="10" y="262" width="9" height="18" rx="2"/>
+      <line class="lz-stem" x1="72" y1="276" x2="72" y2="284"/>
+      <g transform="translate(72 292)"><g id="lzValve"><circle r="8.5" class="lz-vring" fill="none"/><path class="lz-vring" d="M-8.5 0H8.5M0 -8.5V8.5" fill="none"/></g></g>
+
+      <!-- cab -->
+      <g transform="translate(28 0)">
+        <rect class="lz-chrome" x="668" y="58" width="10" height="86" rx="3"/><ellipse class="lz-chrome" cx="673" cy="58" rx="7" ry="3"/>
+        <g class="lz-smoke"><circle class="lz-puff" cx="673" cy="50" r="6"/><circle class="lz-puff p2" cx="673" cy="50" r="6"/><circle class="lz-puff p3" cx="673" cy="50" r="6"/></g>
+        <path class="lz-cab-top" d="M664 304 V140 Q664 122 684 120 H846 Q858 120 864 130 L888 186 Q892 194 892 204 V304 Z"/>
+        <g clip-path="url(#lzCabClip)">
+          <rect class="lz-cab-low" x="660" y="212" width="240" height="100"/>
+          <rect class="lz-cab-yel" x="660" y="206" width="240" height="6"/>
+          <rect class="lz-cab-grn" x="660" y="200" width="240" height="6"/>
+          <rect x="664" y="120" width="230" height="184" fill="url(#lzShade)"/>
+        </g>
+        <path class="lz-cab-edge" d="M664 304 V140 Q664 122 684 120 H846 Q858 120 864 130 L888 186 Q892 194 892 204 V304 Z" fill="none"/>
+        <rect class="lz-roof" x="676" y="110" width="170" height="12" rx="6"/>
+        <path class="lz-glass" d="M694 140 H838 L866 194 H694 Z"/>
+        <path d="M694 140 H760 L722 194 H694 Z" fill="#fff" opacity=".22"/><path d="M770 140 H792 L760 194 H738 Z" fill="#fff" opacity=".14"/>
+        <path class="lz-seam2" d="M694 140 V304 M866 194 V304" fill="none"/>
+        <rect class="lz-handle" x="700" y="226" width="22" height="5" rx="2.5"/>
+        <g class="lz-badge"><circle cx="716" cy="256" r="14"/><text x="716" y="259.2" text-anchor="middle" font-size="9">PWD</text></g>
+        <rect class="lz-mirror" x="880" y="150" width="9" height="34" rx="3"/><path class="lz-mirror" d="M876 168 H882" stroke-width="3"/>
+        <path class="lz-arch" d="M738 304 A52 52 0 0 1 842 304 Z"/>
+        <rect class="lz-grille" x="858" y="238" width="34" height="34" rx="3"/>
+        <path class="lz-grille-l" d="M862 246 H890 M862 252 H890 M862 258 H890 M862 264 H890"/>
+        <rect class="lz-lamp-c" x="866" y="212" width="26" height="19" rx="6"/>
+        <rect class="lz-ind" x="866" y="232" width="12" height="5" rx="2"/>
+        <rect class="lz-bumper" x="878" y="274" width="38" height="26" rx="4"/><rect class="lz-bumper-d" x="878" y="284" width="38" height="5"/>
+      </g>
+      <ellipse class="lz-hl-glow lz-night-only" cx="924" cy="222" rx="50" ry="34" fill="url(#lzGlow)"/>
+
+      <!-- front wheel -->
+      <g transform="translate(818 296)"><g class="lz-spin"><use href="#lzWheelArt"/></g></g>
+    </svg>
   </div>
 </section>
 
